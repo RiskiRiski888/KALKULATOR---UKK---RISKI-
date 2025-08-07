@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kalkulator RISKI XII RPL</title>
+  <style>
+    /* Styling untuk keseluruhan halaman */
+    body {
+      background: #b71c1c; /* Merah gelap untuk tema latar */
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* Kontainer utama kalkulator */
+    .calculator {
+      background: #121212; /* Latar kalkulator (tema gelap) */
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      width: 320px;
+      text-align: center;
+    }
+
+    /* Judul kalkulator */
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #ff5252; /* Warna merah terang */
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    /* Kotak tampilan hasil (layar kalkulator) */
+    .display {
+      width: 95%;
+      height: 50px;
+      font-size: 25px;
+      text-align: right;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      background: #cccccc; /* Abu-abu seperti yang diminta */
+      color: #000; /* Warna teks agar kontras */
+    }
+
+    /* Grid untuk tombol-tombol kalkulator */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* 4 kolom */
+      gap: 10px;
+    }
+
+    /* Styling dasar semua tombol */
+    .btn {
+      height: 50px;
+      font-size: 25px;
+      border: none;
+      border-radius: 10px;
+      background: #333; /* Tombol default */
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    /* Efek hover untuk tombol umum */
+    .btn:hover {
+      background: #444;
+    }
+
+    /* Tombol operator (+ - × ÷) */
+    .btn.op {
+      background: #2196f3; /* Biru sesuai permintaan */
+    }
+
+    /* Hover untuk tombol operator */
+    .btn.op:hover {
+      background: #1976d2;
+    }
+
+    /* Tombol C (clear) */
+    .btn.clear {
+      background: #ef5350;
+    }
+
+    /* Tombol sama dengan (=) menempati 2 kolom */
+    .btn.equal {
+      background: #66bb6a;
+      grid-column: span 2;
+    }
+
+    /* Tombol backspace (⌫) */
+    .btn.backspace {
+      background: #ffb74d;
+    }
+
+    /* Tombol persen (%) */
+    .btn.percent {
+      background: #9575cd;
+    }
+  </style>
+</head>
+<body>
+  <!-- Kalkulator -->
+  <div class="calculator">
+    <!-- Judul -->
+    <div class="title">Kalkulator RISKI XII RPL</div>
+    
+    <!-- Layar kalkulator (output) -->
+    <input type="text" id="screen" class="display" readonly />
+
+    <!-- Tombol-tombol -->
+    <div class="buttons">
+      <!-- Baris atas -->
+      <button class="btn clear" onclick="clearAll()">C</button>
+      <button class="btn backspace" onclick="backspace()">⌫</button>
+      <button class="btn percent" onclick="calculatePercent()">%</button>
+      <button class="btn op" onclick="input('/')">÷</button>
+
+      <!-- Baris angka dan operator -->
+      <button class="btn" onclick="input('7')">7</button>
+      <button class="btn" onclick="input('8')">8</button>
+      <button class="btn" onclick="input('9')">9</button>
+      <button class="btn op" onclick="input('*')">×</button>
+
+      <button class="btn" onclick="input('4')">4</button>
+      <button class="btn" onclick="input('5')">5</button>
+      <button class="btn" onclick="input('6')">6</button>
+      <button class="btn op" onclick="input('-')">−</button>
+
+      <button class="btn" onclick="input('1')">1</button>
+      <button class="btn" onclick="input('2')">2</button>
+      <button class="btn" onclick="input('3')">3</button>
+      <button class="btn op" onclick="input('+')">+</button>
+
+      <!-- Baris bawah -->
+      <button class="btn" onclick="input('0')">0</button>
+      <button class="btn" onclick="input('.')">.</button>
+      <button class="btn equal" onclick="calc()">=</button>
+    </div>
+  </div>
+
+  <!-- Script JavaScript untuk fungsi kalkulator -->
+  <script>
+    const screen = document.getElementById("screen"); // Ambil elemen layar
+
+    // Fungsi untuk memasukkan angka/operator
+    function input(val) {
+      screen.value += val;
+    }
+
+    // Fungsi untuk menghapus semua input
+    function clearAll() {
+      screen.value = "";
+    }
+
+    // Fungsi untuk hapus karakter terakhir
+    function backspace() {
+      screen.value = screen.value.slice(0, -1);
+    }
+
+    // Fungsi untuk menghitung hasil ekspresi
+    function calc() {
+      try {
+        screen.value = eval(screen.value);
+      } catch {
+        screen.value = "Error";
+      }
+    }
+
+    // Fungsi untuk menghitung persen
+    function calculatePercent() {
+      try {
+        const value = screen.value;
+        // Ekspresi regex untuk menangkap pola seperti "10000-10"
+        const match = value.match(/(\d+(?:\.\d+)?)([+\-*/])(\d+(?:\.\d+)?)$/);
+        
+        if (match) {
+          const base = parseFloat(match[1]);   // nilai utama
+          const operator = match[2];           // operator
+          const percent = parseFloat(match[3]); // nilai persen
+
+          const percentageValue = (base * percent) / 100; // hitung nilai persennya
+          const result = eval(`${base} ${operator} ${percentageValue}`); // hitung hasil
+          screen.value = result;
+        } else {
+          // Jika tidak ada operator, cukup bagi 100
+          screen.value = parseFloat(value) / 100;
+        }
+      } catch {
+        screen.value = "Error";
+      }
+    }
+  </script>
+</body>
+</html>
